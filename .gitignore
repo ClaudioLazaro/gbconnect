@@ -1,0 +1,113 @@
+# =============================================================================
+# gbconnect - Git Ignore File
+# =============================================================================
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+*.crt
+credentials.json
+secrets/
+
+# Data directories (user-specific)
+data/
+Shared/
+.pidgin/
+.purple/
+
+# Docker volumes
+volumes/
+
+# Build artifacts
+*.tar
+*.tar.gz
+dist/
+build/
+
+# Logs
+*.log
+logs/
+*.out
+
+# OS-specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+*~
+.project
+.settings/
+.classpath
+*.iml
+.vscode-test/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Node.js (if applicable)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+*.backup
+*.swp
+*.swo
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# Git
+*.orig
+*.rej
+.git-rewrite/
+
+# Backup files
+*~
+*.bak
+*.backup
+*.old
+
+# Test coverage
+coverage/
+.coverage
+htmlcov/
+.nyc_output/
+
+# Documentation builds
+docs/_build/
+site/
