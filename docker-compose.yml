@@ -1,0 +1,128 @@
+version: '3.8'
+
+# =============================================================================
+# gbconnect - OpenConnect GlobalProtect VPN Client
+# =============================================================================
+
+services:
+  gbconnect:
+    image: clazar/gbconnect:latest
+    container_name: gbconnect
+    hostname: ${HOSTNAME:-vpn-client.local}
+
+    # Build configuration (optional - comment out if using pre-built image)
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - V_SITE=${VPNSITE:-}
+        - USER_UID=${USER_UID:-1000}
+        - USER_GID=${USER_GID:-1000}
+
+    # Environment variables
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - VPNSITE=${VPNSITE}
+      - FORWARD_PORT=${FORWARD_PORT:-9090}
+      - FORWARD_TARGET=${FORWARD_TARGET:-10.104.37.160:9090}
+      - TZ=${TZ:-UTC}
+
+    # Network configuration
+    # privileged mode is required for VPN and iptables operations
+    privileged: true
+
+    # Network mode options:
+    # - Use 'host' for full network access (recommended for VPN)
+    # - Use 'bridge' for isolated network (default)
+    # network_mode: host
+
+    # Ports (only used if not using host network mode)
+    ports:
+      - "${HOST_PORT_80:-80}:80"
+      - "${HOST_PORT_9090:-9090}:9090"
+
+    # Volume mounts
+    volumes:
+      # X11 socket for GUI applications (Pidgin, Chromium)
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+
+      # Pidgin configuration (persistent)
+      - ${PIDGIN_CONFIG:-./data/pidgin}:/home/admin/.purple:rw
+
+      # Shared folder (optional)
+      - ${SHARED_DIR:-./data/shared}:/Shared:rw
+
+      # Additional custom volumes (optional)
+      # - ./custom-config:/home/admin/config:ro
+
+    # User configuration
+    user: "${USER_UID:-1000}:${USER_GID:-1000}"
+
+    # Shared memory size for GUI applications
+    shm_size: '2gb'
+
+    # Resource limits (optional but recommended)
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+    # Restart policy
+    restart: unless-stopped
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "pgrep", "openconnect"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+    # Capabilities (alternative to privileged mode - more secure)
+    # Uncomment these and remove privileged: true for better security
+    # cap_add:
+    #   - NET_ADMIN
+    #   - NET_RAW
+    #   - SYS_MODULE
+    #   - SYS_ADMIN
+
+    # Devices (required for VPN)
+    devices:
+      - /dev/net/tun:/dev/net/tun
+
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    # Command (optional - override default)
+    # command: ["--connect"]
+
+    # stdin/tty for interactive shell
+    stdin_open: true
+    tty: true
+
+# =============================================================================
+# Networks (optional - use if not using host mode)
+# =============================================================================
+# networks:
+#   vpn_network:
+#     driver: bridge
+#     ipam:
+#       config:
+#         - subnet: 172.28.0.0/16
+
+# =============================================================================
+# Volumes (optional - for persistent data)
+# =============================================================================
+volumes:
+  pidgin_data:
+    driver: local
+  shared_data:
+    driver: local
